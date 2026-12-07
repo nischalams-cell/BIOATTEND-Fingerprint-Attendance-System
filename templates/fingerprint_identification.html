@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Identification | BIOATTEND</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #101d3a;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            background: #263b65;
+            color: white;
+            padding: 11px 17px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h1 {
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .intro p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px #0f172a0d;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .upload-area {
+            border: 2px dashed #93c5fd;
+            background: #f8fbff;
+            padding: 35px 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .upload-icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        input[type="file"] {
+            margin-top: 18px;
+            max-width: 100%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 13px 23px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .confirm-button {
+            background: #059669;
+            margin-top: 18px;
+        }
+
+        .confirm-button:hover {
+            background: #047857;
+        }
+
+        .note {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 9px;
+            color: #1e40af;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+        }
+
+        .step {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 20px;
+        }
+
+        .step span {
+            display: inline-block;
+            padding: 8px 11px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .step h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .preview {
+            max-width: 230px;
+            max-height: 230px;
+            object-fit: contain;
+            display: none;
+            margin: 20px auto 0;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result {
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .matched {
+            background: #ecfdf5;
+            border: 1px solid #86efac;
+        }
+
+        .not-matched {
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+        }
+
+        .result h2 {
+            margin-bottom: 12px;
+        }
+
+        .result p {
+            margin: 5px 0;
+        }
+
+        .score {
+            font-size: 25px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 10px;
+        }
+
+        .flash {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🔐 BIOATTEND</h2>
+    <a href="/">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h1>Fingerprint Identification</h1>
+        <p>
+            Compare an uploaded fingerprint against enrolled
+            student fingerprint images.
+        </p>
+    </div>
+
+    <div class="panel">
+
+        <h2>01. Upload Fingerprint</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('identify_fingerprint') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <div class="upload-area">
+                <div class="upload-icon">🖐️</div>
+                <h3>Select Fingerprint Image</h3>
+
+                <p style="color:#64748b; margin-top:8px;">
+                    Choose JPG, PNG, BMP or TIFF
+                </p>
+
+                <input
+                    type="file"
+                    name="fingerprint_image"
+                    id="fingerprint_image"
+                    accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff"
+                    required
+                >
+
+                <img id="preview"
+                     class="preview"
+                     alt="Fingerprint preview">
+            </div>
+
+            <button type="submit">
+                🔍 Identify Student
+            </button>
+        </form>
+
+        <div class="note">
+            BIOATTEND uses a 70% experimental fingerprint similarity
+            threshold. A score is not proof of identity. Minor image
+            differences may still allow matching, but serious ridge damage
+            can prevent recognition. Review results before attendance.
+        </div>
+
+    </div>
+
+    {% if result %}
+
+    <div class="panel">
+        <h2>02. Identification Results</h2>
+
+        {% if result.matched %}
+
+            <div class="result matched">
+
+                <h2>✅ MATCH FOUND (70% THRESHOLD)</h2>
+
+                <p><strong>Student ID:</strong>
+                    {{ result.student.student_id }}</p>
+
+                <p><strong>Student Name:</strong>
+                    {{ result.student.name }}</p>
+
+                <p><strong>Department:</strong>
+                    {{ result.student.department }}</p>
+
+                <p><strong>Semester:</strong>
+                    {{ result.student.semester }}</p>
+
+                <p class="score">
+                    Similarity: {{ result.student.score }}%
+                </p>
+
+                <p>
+                    <strong>Geometrically verified feature matches:</strong>
+                    {{ result.student.inliers }}
+                </p>
+
+                <p>
+                    This is a possible match requiring manual review.
+                </p>
+
+                <hr style="margin:20px 0;">
+
+                <h3>03. Attendance Confirmation</h3>
+
+                <p>
+                    Check the displayed student details before confirming.
+                    Attendance will be recorded for the current date.
+                </p>
+
+                <form action="{{ url_for('confirm_attendance') }}"
+                      method="POST">
+
+                    <input type="hidden"
+                           name="student_id"
+                           value="{{ result.student.student_id }}">
+
+                    <button type="submit" class="confirm-button">
+                        ✔ Confirm Attendance
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <div class="result not-matched">
+
+                <h2>⚠️ NO MATCH FOUND</h2>
+
+                <p>{{ result.message }}</p>
+
+                {% if result.best_candidate %}
+
+                    <hr style="margin:15px 0;">
+
+                    <p>
+                        <strong>Closest candidate:</strong>
+                        {{ result.best_candidate.name }}
+                    </p>
+
+                    <p>
+                        <strong>Student ID:</strong>
+                        {{ result.best_candidate.student_id }}
+                    </p>
+
+                    <p>
+                        <strong>Best similarity score:</strong>
+                        {{ result.best_candidate.score }}% (below 70%)
+                    </p>
+
+                {% endif %}
+
+                <p>
+                    Please verify the fingerprint manually or upload
+                    another clear image.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    <div class="panel">
+
+        <h2>04. Identification Process</h2>
+        <p style="color:#64748b; margin:-8px 0 18px; line-height:1.6;">
+            Decision rule: 70% or above = MATCH FOUND; below 70% = NO MATCH FOUND.
+            At least 8 geometrically verified feature matches are also required.
+        </p>
+
+        <div class="steps">
+
+            <div class="step">
+                <span>01</span>
+                <h3>Image Upload</h3>
+                <p>Upload a fingerprint image.</p>
+            </div>
+
+            <div class="step">
+                <span>02</span>
+                <h3>Image Processing</h3>
+                <p>Prepare fingerprint image features.</p>
+            </div>
+
+            <div class="step">
+                <span>03</span>
+                <h3>Fingerprint Matching</h3>
+                <p>Compare image features against enrolled samples.</p>
+            </div>
+
+            <div class="step">
+                <span>04</span>
+                <h3>Attendance Confirmation</h3>
+                <p>Review the possible match and confirm attendance.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    BIOATTEND | Fingerprint-Based Student Identification and Attendance System
+</footer>
+
+<script>
+    const fileInput = document.getElementById("fingerprint_image");
+    const preview = document.getElementById("preview");
+
+    fileInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

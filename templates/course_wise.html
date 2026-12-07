@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course-wise Students | BIOATTEND</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f5fb;color:#172b4d;padding:30px}
+.container{max-width:1100px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:27px;margin-bottom:8px}.subtitle{color:#718096}
+.home{background:#172b4d;color:white;padding:11px 18px;border-radius:8px;text-decoration:none}
+.filter{background:white;padding:22px;border-radius:12px;margin-bottom:22px;box-shadow:0 4px 15px #172b4d12}
+select,button{padding:12px;border-radius:7px;border:1px solid #ccd5e2;margin-top:12px}
+select{width:100%;max-width:350px}button{background:#2563eb;color:white;border:0;cursor:pointer;padding-left:22px;padding-right:22px}
+.summary{margin-bottom:18px;color:#52627a;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px #172b4d12}
+th,td{padding:15px;text-align:left;border-bottom:1px solid #edf0f5}th{background:#172b4d;color:white}tr:hover{background:#f5f8ff}
+.status{color:#15803d;font-weight:bold}.pending{color:#d97706;font-weight:bold}.empty{background:white;padding:25px;border-radius:10px;color:#718096}
+@media(max-width:650px){body{padding:15px}table{font-size:12px}th,td{padding:9px 6px}}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="header">
+  <div><h1>Course-wise Student Management</h1><p class="subtitle">BIOATTEND | Organize students by course</p></div>
+  <a class="home" href="/">Back to Dashboard</a>
+ </div>
+ <div class="filter">
+  <h3>Select a Course / Department</h3>
+  <form method="GET" action="/course-wise">
+   <select name="course">
+    <option value="">All Courses</option>
+    {% for course in courses %}
+    <option value="{{ course['department'] }}" {% if selected_course == course['department'] %}selected{% endif %}>{{ course['department'] }}</option>
+    {% endfor %}
+   </select>
+   <button type="submit">View Students</button>
+  </form>
+ </div>
+ <p class="summary">Students displayed: {{ students|length }}{% if selected_course %} | Course: {{ selected_course }}{% else %} | All Courses{% endif %}</p>
+ {% if students %}
+ <table><thead><tr><th>Student ID</th><th>Student Name</th><th>Course</th><th>Semester</th><th>Fingerprint</th></tr></thead>
+ <tbody>{% for student in students %}<tr>
+  <td>{{ student['student_id'] }}</td><td>{{ student['name'] }}</td><td>{{ student['department'] }}</td><td>{{ student['semester'] }}</td>
+  <td>{% if student['fingerprint_path'] %}<span class="status">Enrolled</span>{% else %}<span class="pending">Pending</span>{% endif %}</td>
+ </tr>{% endfor %}</tbody></table>
+ {% else %}<div class="empty">No students found for this course.</div>{% endif %}
+</div>
+</body>
+</html>

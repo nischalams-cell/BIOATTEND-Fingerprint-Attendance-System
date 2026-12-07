@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration | BIOATTEND</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+    color: #172b4d;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    animation: appear .6s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.header h1 {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.header p {
+    color: #8492a6;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.home {
+    text-decoration: none;
+    background: #172b4d;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.home:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+}
+
+.card {
+    background: white;
+    padding: 27px;
+    border-radius: 14px;
+    border: 1px solid #e6edf5;
+    box-shadow: 0 5px 20px #172b4d08;
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.subtitle {
+    color: #8997aa;
+    font-size: 11px;
+    margin-bottom: 23px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 19px;
+}
+
+.field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    outline: none;
+    font-size: 12px;
+    background: #fbfcfe;
+    transition: .2s;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb15;
+}
+
+.submit {
+    margin-top: 23px;
+    padding: 13px 22px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px #2563eb35;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+
+.success {
+    background: #e8f8ef;
+    color: #15803d;
+}
+
+.error {
+    background: #fff0f0;
+    color: #dc2626;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #f5f8fc;
+    color: #64748b;
+    font-size: 10px;
+    text-align: left;
+    padding: 15px;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 11px;
+}
+
+tr:hover td {
+    background: #fafcff;
+}
+
+.student-id {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.empty {
+    padding: 30px;
+    text-align: center;
+    color: #8997aa;
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    body { padding: 15px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .header { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Student Registration</h1>
+            <p>Register and manage student academic information</p>
+        </div>
+
+        <a href="/" class="home">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+        <h2>＋ Add New Student</h2>
+        <p class="subtitle">Enter the student's details in the form below.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('add_student') }}" method="POST">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>STUDENT ID</label>
+                    <input type="text" name="student_id"
+                           placeholder="Example: MCA001" required>
+                </div>
+
+                <div class="field">
+                    <label>STUDENT NAME</label>
+                    <input type="text" name="name"
+                           placeholder="Enter full name" required>
+                </div>
+
+                <div class="field">
+                    <label>DEPARTMENT</label>
+                    <select name="department" required>
+                        <option value="">Select department</option>
+                        <option value="MCA">MCA</option>
+                        <option value="BCA">BCA</option>
+                        <option value="B.Com">B.Com</option>
+                        <option value="B.Sc">B.Sc</option>
+                        <option value="B.A">B.A</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>SEMESTER</label>
+                    <select name="semester" required>
+                        <option value="">Select semester</option>
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit">
+                Register Student →
+            </button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Registered Students</h2>
+        <p class="subtitle">Student details stored in the BIOATTEND database.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL. NO.</th>
+                        <th>STUDENT ID</th>
+                        <th>STUDENT NAME</th>
+                        <th>DEPARTMENT</th>
+                        <th>SEMESTER</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="student-id">{{ student['student_id'] }}</td>
+                        <td>{{ student['name'] }}</td>
+                        <td>{{ student['department'] }}</td>
+                        <td>{{ student['semester'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No students registered yet. Add your first student above.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management | BIOATTEND</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #101d3a;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            background: #263b65;
+            color: white;
+            padding: 11px 17px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px #0f172a0d;
+            border-left: 5px solid #2563eb;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: #1d4ed8;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #0f172a0d;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .actions a {
+            background: #2563eb;
+            color: white;
+            padding: 12px 17px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .actions a:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .actions a.summary-link {
+            background: #7c3aed;
+        }
+
+        .actions a.summary-link:hover {
+            background: #6d28d9;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto auto;
+            gap: 13px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #2563eb20;
+        }
+
+        .filter-button,
+        .clear-button,
+        .export-button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .filter-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .filter-button:hover {
+            background: #1d4ed8;
+        }
+
+        .clear-button {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .clear-button:hover {
+            background: #cbd5e1;
+        }
+
+        .export-button {
+            background: #059669;
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        .export-button:hover {
+            background: #047857;
+        }
+
+        .result-info {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 16px 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .status {
+            background: #dcfce7;
+            color: #166534;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .flash {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .flash.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 800px) {
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🔐 BIOATTEND</h2>
+    <a href="/">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Attendance Management</h1>
+        <p>Monitor, search and manage student attendance records.</p>
+    </div>
+
+    <div class="actions">
+
+        <a href="{{ url_for('fingerprint_identification') }}">
+            🔍 Identify Fingerprint
+        </a>
+
+        <a href="{{ url_for('students') }}">
+            👨‍🎓 View Students
+        </a>
+
+        <a href="{{ url_for('attendance_summary') }}" class="summary-link">
+            📊 Student-wise Attendance Summary
+        </a>
+
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Attendance Records</p>
+            <h2>{{ total_records }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Present Today</p>
+            <h2>{{ present_today }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Registered Students</p>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>🔎 Search and Filter Attendance</h2>
+
+        <form action="{{ url_for('attendance') }}"
+              method="GET"
+              class="filter-form">
+
+            <div class="field">
+                <label for="q">Search Student</label>
+
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    placeholder="Enter student name or ID"
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="field">
+                <label for="date">Filter by Date</label>
+
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ selected_date }}"
+                >
+            </div>
+
+            <button type="submit" class="filter-button">
+                🔍 Search
+            </button>
+
+            <a href="{{ url_for('attendance') }}"
+               class="clear-button">
+                Clear Filters
+            </a>
+
+        </form>
+
+        <p class="result-info">
+            Showing
+            <strong>{{ filtered_records }}</strong>
+            attendance record(s).
+        </p>
+
+        <a class="export-button"
+           href="{{ url_for('export_attendance') }}">
+            📝 Download Notepad Attendance Report
+        </a>
+
+        <h2>📋 Attendance History</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in attendance_records %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ record.student_id }}</td>
+                        <td>{{ record.name or 'Unknown' }}</td>
+                        <td>{{ record.attendance_date }}</td>
+                        <td>{{ record.attendance_time }}</td>
+
+                        <td>
+                            <span class="status">
+                                {{ record.status }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No matching attendance records found.
+                            Try changing your search or date filter.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    BIOATTEND | Fingerprint-Based Student Identification and Attendance System
+</footer>
+
+</body>
+</html>

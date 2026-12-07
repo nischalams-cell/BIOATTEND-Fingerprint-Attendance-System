@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIOATTEND | Fingerprint Enrollment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+    color: #172b4d;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    animation: appear .6s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.header h1 {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.header p {
+    color: #8997aa;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.home {
+    text-decoration: none;
+    background: #172b4d;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.home:hover {
+    background: #2563eb;
+}
+
+.card {
+    background: white;
+    padding: 27px;
+    border-radius: 14px;
+    border: 1px solid #e6edf5;
+    box-shadow: 0 5px 20px #172b4d08;
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #8997aa;
+    font-size: 11px;
+    margin-bottom: 23px;
+    line-height: 1.7;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+
+.success {
+    background: #e8f8ef;
+    color: #15803d;
+}
+
+.error {
+    background: #fff0f0;
+    color: #dc2626;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+.field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.field select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    background: #fbfcfe;
+    font-size: 12px;
+    outline: none;
+}
+
+.field select:focus {
+    border-color: #2563eb;
+}
+
+.upload-area {
+    border: 2px dashed #b8c9e0;
+    background: #f8faff;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    transition: .3s;
+}
+
+.upload-area:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.fingerprint-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.upload-area h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: #8997aa;
+    font-size: 11px;
+    margin-bottom: 17px;
+}
+
+.upload-area input {
+    max-width: 100%;
+    font-size: 11px;
+}
+
+.preview {
+    margin-top: 18px;
+    display: none;
+}
+
+.preview img {
+    max-width: 220px;
+    max-height: 220px;
+    object-fit: contain;
+    border: 1px solid #e1e8f0;
+    padding: 8px;
+    border-radius: 10px;
+    background: white;
+}
+
+.preview p {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.submit {
+    margin-top: 22px;
+    padding: 14px 22px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #f5f8fc;
+    color: #64748b;
+    font-size: 10px;
+    text-align: left;
+    padding: 15px;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 11px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.enrolled {
+    background: #e5f8ef;
+    color: #15803d;
+}
+
+.pending {
+    background: #fff3e5;
+    color: #b7791f;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #8997aa;
+}
+
+.note {
+    background: #eff6ff;
+    color: #315b91;
+    padding: 15px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+@media(max-width: 650px) {
+    body { padding: 15px; }
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Fingerprint Enrollment</h1>
+            <p>Upload and store student fingerprint images</p>
+        </div>
+
+        <a href="/" class="home">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+
+        <h2>◎ Enroll Student Fingerprint</h2>
+        <p class="subtitle">
+            Select an existing student and upload their fingerprint image.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('upload_fingerprint') }}"
+              method="POST" enctype="multipart/form-data">
+
+            <div class="field">
+                <label>SELECT STUDENT</label>
+
+                <select name="student_id" required>
+                    <option value="">Choose a registered student</option>
+
+                    {% for student in students %}
+                    <option value="{{ student['student_id'] }}">
+                        {{ student['student_id'] }} -
+                        {{ student['name'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="upload-area">
+                <div class="fingerprint-icon">🖐️</div>
+                <h3>Upload Fingerprint Image</h3>
+                <p>Choose a fingerprint image from your computer.</p>
+
+                <input type="file"
+                       name="fingerprint_image"
+                       id="fingerprintImage"
+                       accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff"
+                       required>
+
+                <div class="preview" id="preview">
+                    <img id="previewImage" src="" alt="Fingerprint preview">
+                    <p id="fileName"></p>
+                </div>
+            </div>
+
+            <button type="submit" class="submit">
+                Save Fingerprint →
+            </button>
+
+        </form>
+
+        <div class="note">
+            <strong>Important:</strong> Upload a clear fingerprint image
+            in JPG, PNG, BMP or TIFF format. Maximum file size: 5 MB.
+            This module stores uploaded images. Actual fingerprint
+            matching will be implemented separately.
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Fingerprint Enrollment Status</h2>
+        <p class="subtitle">
+            Check which registered students have an image saved.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STUDENT ID</th>
+                        <th>STUDENT NAME</th>
+                        <th>DEPARTMENT</th>
+                        <th>SEMESTER</th>
+                        <th>ENROLLMENT STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student['student_id'] }}</td>
+                        <td>{{ student['name'] }}</td>
+                        <td>{{ student['department'] }}</td>
+                        <td>{{ student['semester'] }}</td>
+                        <td>
+                            {% if student['fingerprint_path'] %}
+                                <span class="status enrolled">✓ Enrolled</span>
+                            {% else %}
+                                <span class="status pending">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No students registered yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const fileInput = document.getElementById("fingerprintImage");
+
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const preview = document.getElementById("preview");
+    const previewImage = document.getElementById("previewImage");
+    const fileName = document.getElementById("fileName");
+
+    const imageURL = URL.createObjectURL(file);
+
+    previewImage.src = imageURL;
+    fileName.textContent = "Selected file: " + file.name;
+    preview.style.display = "block";
+});
+</script>
+
+</body>
+</html>

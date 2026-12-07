@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Summary | BIOATTEND</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #263449;
+        }
+
+        .header {
+            background: #142b4a;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .header p {
+            color: #cbd7e8;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .top-actions h2 {
+            font-size: 22px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            color: white;
+            background: #2463a6;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .button:hover {
+            opacity: 0.88;
+        }
+
+        .green {
+            background: #16845b;
+        }
+
+        .dark {
+            background: #46566b;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .summary-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .summary-card .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2463a6;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ccd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf3;
+        }
+
+        th {
+            background: #eaf1f9;
+            color: #233e60;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .count {
+            display: inline-block;
+            min-width: 45px;
+            text-align: center;
+            background: #e0f5eb;
+            color: #13734c;
+            font-size: 15px;
+            font-weight: bold;
+            padding: 7px 14px;
+            border-radius: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #758398;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8290a3;
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .top-actions {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div>
+            <h1>BIOATTEND</h1>
+            <p>Fingerprint-Based Student Identification and Attendance System</p>
+        </div>
+        <div>Student Attendance Summary</div>
+    </div>
+
+    <div class="container">
+
+        <div class="top-actions">
+            <h2>Student-wise Attendance Report</h2>
+
+            <div>
+                <a href="{{ url_for('attendance') }}" class="button dark">
+                    Back to Attendance
+                </a>
+
+                <a href="{{ url_for('home') }}" class="button">
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Students Listed</h3>
+            <div class="number">{{ summary_records|length }}</div>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('attendance_summary') }}"
+              class="search-box">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search by Student ID or Student Name"
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="button">Search</button>
+
+            <a href="{{ url_for('attendance_summary') }}"
+               class="button dark">Reset</a>
+
+            <a href="{{ url_for('export_attendance_summary', q=search_query) }}"
+               class="button green">
+                Download Notepad Report
+            </a>
+
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Total Present Days</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in summary_records %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student['student_id'] }}</td>
+                        <td>{{ student['name'] }}</td>
+                        <td>{{ student['department'] }}</td>
+                        <td>{{ student['semester'] }}</td>
+                        <td>
+                            <span class="count">
+                                {{ student['present_days']|default(0, true) }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No student records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        BIOATTEND | Student Attendance Summary
+    </div>
+
+</body>
+</html>
